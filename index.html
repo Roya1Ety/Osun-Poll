@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Osun 2026 — People's Approval Poll</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0d0d0d; color: #f0f0f0; min-height: 100vh; padding: 24px 16px; }
+  header { text-align: center; margin-bottom: 32px; }
+  header h1 { font-size: 1.8rem; color: #f5c518; letter-spacing: 1px; }
+  header p { font-size: 0.95rem; color: #aaa; margin-top: 6px; }
+  .election-date { display: inline-block; margin-top: 10px; background: #1a1a1a; border: 1px solid #f5c518; color: #f5c518; font-size: 0.8rem; padding: 4px 14px; border-radius: 20px; }
+  .candidates { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-bottom: 40px; }
+  .card { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 16px; padding: 24px 20px; width: 280px; transition: border-color 0.3s; }
+  .card:hover { border-color: #444; }
+  .card.selected { border-color: #f5c518; }
+  .party-badge { font-size: 0.7rem; font-weight: 700; letter-spacing: 1px; padding: 3px 10px; border-radius: 20px; display: inline-block; margin-bottom: 12px; }
+  .accord { background: #1b3a2d; color: #4caf82; }
+  .apc { background: #1e2e12; color: #8bc34a; }
+  .adc { background: #12243a; color: #4a9fd4; }
+  .aac { background: #3a1b1b; color: #cf6679; }
+  .undecided-badge { background: #2a2a1b; color: #c4b84a; }
+  .card h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 4px; }
+  .card .role { font-size: 0.8rem; color: #888; margin-bottom: 16px; }
+  .approval-bar-bg { background: #2a2a2a; border-radius: 6px; height: 8px; margin-bottom: 6px; overflow: hidden; }
+  .approval-bar { height: 100%; border-radius: 6px; background: #f5c518; transition: width 0.5s ease; }
+  .approval-label { font-size: 0.78rem; color: #888; margin-bottom: 18px; }
+  .vote-btn { width: 100%; padding: 10px; border-radius: 10px; border: none; font-size: 0.9rem; font-weight: 600; cursor: pointer; background: #2a2a2a; color: #f0f0f0; transition: background 0.2s; }
+  .vote-btn:hover { background: #f5c518; color: #000; }
+  .vote-btn.active { background: #f5c518; color: #000; }
+  .undecided-card { background: #1a1a10; border-color: #333320; }
+  .undecided-card .vote-btn:hover { background: #c4b84a; color: #000; }
+  .undecided-card .vote-btn.active { background: #c4b84a; color: #000; }
+  .section-label { width: 100%; text-align: center; color: #555; font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: -8px; }
+  .thoughts-section { max-width: 860px; margin: 0 auto; }
+  .thoughts-section h2 { font-size: 1.2rem; color: #f5c518; margin-bottom: 6px; }
+  .thoughts-section p.sub { font-size: 0.85rem; color: #777; margin-bottom: 20px; }
+  .thought-form { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+  .thought-form input, .thought-form textarea, .thought-form select { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 10px; padding: 12px 14px; color: #f0f0f0; font-size: 0.9rem; resize: none; outline: none; font-family: inherit; }
+  .thought-form input:focus, .thought-form textarea:focus, .thought-form select:focus { border-color: #f5c518; }
+  .thought-form textarea { height: 90px; }
+  .submit-btn { align-self: flex-end; padding: 10px 24px; background: #f5c518; color: #000; font-weight: 700; border: none; border-radius: 10px; cursor: pointer; font-size: 0.9rem; }
+  .submit-btn:hover { background: #e0b000; }
+  .thoughts-feed { display: flex; flex-direction: column; gap: 14px; }
+  .thought-card { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px; }
+  .thought-card .meta { display: flex; justify-content: space-between; font-size: 0.75rem; color: #666; margin-bottom: 8px; }
+  .thought-card .meta span.name { color: #f5c518; font-weight: 600; }
+  .thought-card p { font-size: 0.88rem; color: #ccc; line-height: 1.5; }
+  .thought-card .vote-for { margin-top: 8px; font-size: 0.75rem; color: #888; font-style: italic; }
+  .status-msg { text-align: center; font-size: 0.8rem; color: #f5c518; margin-bottom: 16px; min-height: 18px; }
+  footer { text-align: center; margin-top: 48px; padding: 20px 16px; border-top: 1px solid #222; }
+  footer p { font-size: 0.9rem; color: #888; line-height: 1.8; }
+  footer p strong { color: #f5c518; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🗳️ Osun 2026 — People's Approval Poll</h1>
+  <p>Who do you want to govern Osun State? Vote, change your mind, share your thoughts.</p>
+  <span class="election-date">📅 Election Day: August 15, 2026</span>
+</header>
+
+<p class="status-msg" id="status-msg">Loading votes...</p>
+
+<div class="candidates">
+
+  <p class="section-label">— Main Candidates —</p>
+
+  <div class="card" id="card-adeleke">
+    <span class="party-badge accord">ACCORD</span>
+    <h2>Ademola Adeleke</h2>
+    <p class="role">Incumbent Governor · "The Dancing Governor"</p>
+    <div class="approval-bar-bg"><div class="approval-bar" id="bar-adeleke" style="width:0%"></div></div>
+    <p class="approval-label" id="label-adeleke">0% · 0 votes</p>
+    <button class="vote-btn" id="btn-adeleke" onclick="castVote('adeleke')">👍 Support Adeleke</button>
+  </div>
+
+  <div class="card" id="card-oyebamiji">
+    <span class="party-badge apc">APC</span>
+    <h2>Bola Oyebamiji</h2>
+    <p class="role">APC Candidate · "AMBO"</p>
+    <div class="approval-bar-bg"><div class="approval-bar" id="bar-oyebamiji" style="width:0%"></div></div>
+    <p class="approval-label" id="label-oyebamiji">0% · 0 votes</p>
+    <button class="vote-btn" id="btn-oyebamiji" onclick="castVote('oyebamiji')">👍 Support Oyebamiji</button>
+  </div>
+
+  <div class="card" id="card-salaam">
+    <span class="party-badge adc">ADC</span>
+    <h2>Najeem Salaam</h2>
+    <p class="role">Former House Speaker · ADC Candidate</p>
+    <div class="approval-bar-bg"><div class="approval-bar" id="bar-salaam" style="width:0%"></div></div>
+    <p class="approval-label" id="label-salaam">0% · 0 votes</p>
+    <button class="vote-btn" id="btn-salaam" onclick="castVote('salaam')">👍 Support Salaam</button>
+  </div>
+
+  <div class="card" id="card-esan">
+    <span class="party-badge aac">AAC</span>
+    <h2>Esan Olajide</h2>
+    <p class="role">AAC Candidate · African Action Congress</p>
+    <div class="approval-bar-bg"><div class="approval-bar" id="bar-esan" style="width:0%"></div></div>
+    <p class="approval-label" id="label-esan">0% · 0 votes</p>
+    <button class="vote-btn" id="btn-esan" onclick="castVote('esan')">👍 Support Esan</button>
+  </div>
+
+  <p class="section-label" style="margin-top:12px;">— Not Sure Yet —</p>
+
+  <div class="card undecided-card" id="card-undecided">
+    <span class="party-badge undecided-badge">UNDECIDED</span>
+    <h2>Still Making Up My Mind</h2>
+    <p class="role">Not committed to any candidate yet</p>
+    <div class="approval-bar-bg"><div class="approval-bar" id="bar-undecided" style="width:0%; background:#c4b84a;"></div></div>
+    <p class="approval-label" id="label-undecided">0% · 0 people</p>
+    <button class="vote-btn" id="btn-undecided" onclick="castVote('undecided')">🤔 I'm Undecided</button>
+  </div>
+
+</div>
+
+<div class="thoughts-section">
+  <h2>💬 Your Thoughts</h2>
+  <p class="sub">Why did you make your choice? Share your reason with everyone.</p>
+  <div class="thought-form">
+    <input type="text" id="input-name" placeholder="Your name or nickname (e.g. Tunde from Osogbo)" maxlength="40" />
+    <select id="input-candidate">
+      <option value="">— Who are you supporting? —</option>
+      <option value="Adeleke (Accord)">Adeleke — Accord</option>
+      <option value="Oyebamiji (APC)">Oyebamiji — APC</option>
+      <option value="Salaam (ADC)">Salaam — ADC</option>
+      <option value="Esan (AAC)">Esan — AAC</option>
+      <option value="Undecided">Still Undecided</option>
+      <option value="Rather not say">Rather not say</option>
+    </select>
+    <textarea id="input-thought" placeholder="Share your reason... What made you take this choice?"></textarea>
+    <button class="submit-btn" onclick="submitThought()">Post Thought →</button>
+  </div>
+  <div class="thoughts-feed" id="thoughts-feed"></div>
+</div>
+
+<footer>
+  <p>
+    <strong>⚠️ DISCLAIMER</strong><br/>
+    This is an <strong>independent public opinion poll</strong> created by a private individual.<br/>
+    It is <strong>not affiliated with INEC</strong>, any political party, or any government body.<br/>
+    Results do <strong>not</strong> represent official election outcomes or scientific polling.<br/>
+    This poll is for <strong>public expression and conversation only</strong>.<br/><br/>
+    Osun 2026 · Built by the people, for the people.
+  </p>
+</footer>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection, addDoc, query, orderBy, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAqni95cE0DPnUxGKq88BAz581l0ForK74",
+    authDomain: "osun-election-poll.firebaseapp.com",
+    projectId: "osun-election-poll",
+    storageBucket: "osun-election-poll.firebasestorage.app",
+    messagingSenderId: "744829838415",
+    appId: "1:744829838415:web:067b11aa8d9b3e820c763a"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  let voterID = localStorage.getItem('osun_voter_id');
+  if (!voterID) {
+    voterID = 'voter_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
+    localStorage.setItem('osun_voter_id', voterID);
+  }
+
+  let currentVote = null;
+  const ALL = ['adeleke','oyebamiji','salaam','esan','undecided'];
+
+  async function restorePreviousVote() {
+    const snap = await getDoc(doc(db, 'votes', voterID));
+    if (snap.exists()) {
+      currentVote = snap.data().candidate;
+      highlightVote(currentVote);
+      setStatus("Welcome back! Your current pick: " + currentVote);
+    } else {
+      setStatus("Cast your vote below 👇");
+    }
+  }
+
+  onSnapshot(collection(db, 'votes'), (snapshot) => {
+    const counts = { adeleke:0, oyebamiji:0, salaam:0, esan:0, undecided:0 };
+    snapshot.forEach(d => {
+      const c = d.data().candidate;
+      if (counts[c] !== undefined) counts[c]++;
+    });
+    updateBars(counts);
+  });
+
+  function updateBars(counts) {
+    const total = ALL.reduce((s,c) => s + counts[c], 0) || 1;
+    ALL.forEach(c => {
+      const pct = Math.round((counts[c] / total) * 100);
+      document.getElementById('bar-' + c).style.width = pct + '%';
+      const label = c === 'undecided' ? 'people' : 'vote' + (counts[c] !== 1 ? 's' : '');
+      document.getElementById('label-' + c).textContent = pct + '% · ' + counts[c] + ' ' + label;
+    });
+  }
+
+  window.castVote = async function(candidate) {
+    if (currentVote === candidate) {
+      setStatus("That's already your pick! Choose another to change.");
+      return;
+    }
+    setStatus("Saving...");
+    await setDoc(doc(db, 'votes', voterID), { candidate, timestamp: serverTimestamp() });
+    currentVote = candidate;
+    highlightVote(candidate);
+    const map = { adeleke:'Adeleke (Accord)', oyebamiji:'Oyebamiji (APC)', salaam:'Salaam (ADC)', esan:'Esan (AAC)', undecided:'Undecided' };
+    document.getElementById('input-candidate').value = map[candidate] || '';
+    setStatus("✅ Saved! You can change your pick anytime.");
+  };
+
+  function highlightVote(candidate) {
+    ALL.forEach(c => {
+      document.getElementById('btn-' + c).classList.remove('active');
+      document.getElementById('card-' + c).classList.remove('selected');
+    });
+    if (candidate) {
+      document.getElementById('btn-' + candidate).classList.add('active');
+      document.getElementById('card-' + candidate).classList.add('selected');
+    }
+  }
+
+  const thoughtsQuery = query(collection(db, 'thoughts'), orderBy('timestamp', 'desc'));
+  onSnapshot(thoughtsQuery, (snapshot) => {
+    const feed = document.getElementById('thoughts-feed');
+    feed.innerHTML = '';
+    snapshot.forEach(d => {
+      const { name, candidate, thought, timestamp } = d.data();
+      const time = timestamp ? new Date(timestamp.toDate()).toLocaleString('en-NG') : 'just now';
+      const card = document.createElement('div');
+      card.className = 'thought-card';
+      card.innerHTML = '<div class="meta"><span class="name">' + name + '</span><span>' + time + '</span></div><p>' + thought + '</p>' + (candidate ? '<p class="vote-for">Supporting: ' + candidate + '</p>' : '');
+      feed.appendChild(card);
+    });
+  });
+
+  window.submitThought = async function() {
+    const name = document.getElementById('input-name').value.trim();
+    const candidate = document.getElementById('input-candidate').value;
+    const thought = document.getElementById('input-thought').value.trim();
+    if (!name || !thought) { alert('Please enter your name and your thought!'); return; }
+    await addDoc(collection(db, 'thoughts'), { name, candidate, thought, timestamp: serverTimestamp() });
+    document.getElementById('input-thought').value = '';
+    document.getElementById('input-name').value = '';
+  };
+
+  function setStatus(msg) { document.getElementById('status-msg').textContent = msg; }
+  restorePreviousVote();
+</script>
+</body>
+</html>
